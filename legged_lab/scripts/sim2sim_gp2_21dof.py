@@ -420,14 +420,14 @@ class MujocoRunner:
 
         obs = np.concatenate(
             [
-                self.data.sensor("imu_gyro").data.astype(np.double),  # 3
+                self.data.sensor("imu_gyro").data.astype(np.double),  # 3  Wroll,Wpitch,Wyaw
                 self.quat_rotate_inverse(
                     self.data.sensor("imu_quat").data[[1, 2, 3, 0]].astype(np.double), np.array([0, 0, -1])
                 ),  # 3
-                self.command_vel,  # 3
-                (self.dof_pos - self.default_dof_pos)[self.mujoco_to_isaac_idx],  # 21
-                self.dof_vel[self.mujoco_to_isaac_idx],  # 21
-                np.clip(self.action, -self.cfg.sim.clip_actions, self.cfg.sim.clip_actions),  # 21
+                self.command_vel,  # 3  Vx,Vy,Wyaw
+                (self.dof_pos - self.default_dof_pos)[self.mujoco_to_isaac_idx],  # 21 对位置数据（数值进行归一化+重排序）
+                self.dof_vel[self.mujoco_to_isaac_idx],  # 21 对速度数据（数值无须归一化——速度数据分布本来就是以0为中心 +重排序）
+                np.clip(self.action, -self.cfg.sim.clip_actions, self.cfg.sim.clip_actions),  # 21 （上一帧的动作指令经过限幅处理）
                 np.sin(2 * np.pi * self.gait_phase),  # 2
                 np.cos(2 * np.pi * self.gait_phase),  # 2
                 self.phase_ratio,  # 2

@@ -53,12 +53,12 @@ from legged_lab.terrains import GRAVEL_TERRAINS_CFG, ROUGH_TERRAINS_CFG  # noqa:
 
 @configclass
 class GaitCfg:
-    gait_air_ratio_l: float = 0.55
-    gait_air_ratio_r: float = 0.55
+    gait_air_ratio_l: float = 0.3 #0.55->0.3,降低腾空比，增加脚与地面的接触时间
+    gait_air_ratio_r: float = 0.3 #0.55->0.3,降低腾空比，增加脚与地面的接触时间
     gait_phase_offset_l: float = 0.38
     gait_phase_offset_r: float = 0.88
-    gait_cycle: float = 0.95
-
+    #gait_cycle: float = 0.95
+    gait_cycle: float = 0.65 #缩小周期+减小前进速度（下方改的）——>减小步子幅度
 
 @configclass
 class LiteRewardCfg:
@@ -172,10 +172,10 @@ class Gp2WalkFlatEnvCfg:
         num_envs=4096,
         env_spacing=2.5,
         robot=GP2_V2_CFG,
-        # terrain_type="generator",
-        # terrain_generator=GRAVEL_TERRAINS_CFG,
-        terrain_type="plane",
-        terrain_generator= None,
+        terrain_type="generator",
+        terrain_generator=GRAVEL_TERRAINS_CFG,
+        #terrain_type="plane",
+        #terrain_generator= None,
         max_init_terrain_level=5,
         height_scanner=HeightScannerCfg(
             enable_height_scan=False,
@@ -218,7 +218,9 @@ class Gp2WalkFlatEnvCfg:
         heading_control_stiffness=0.5,
         debug_vis=True,
         ranges=CommandRangesCfg(
-            lin_vel_x=(-0.6, 1.0), lin_vel_y=(-0.5, 0.5), ang_vel_z=(-1.57, 1.57), heading=(-math.pi, math.pi)
+            #lin_vel_x=(-0.6, 1.0), lin_vel_y=(-0.5, 0.5), ang_vel_z=(-1.57, 1.57), heading=(-math.pi, math.pi)
+            lin_vel_x=(-0.3, 0.5), lin_vel_y=(-0.3, 0.3), ang_vel_z=(-1.57, 1.57), heading=(-math.pi, math.pi)
+            #放满速度；防止交叉腿
         ),
     )
     noise: NoiseCfg = NoiseCfg(
@@ -239,8 +241,10 @@ class Gp2WalkFlatEnvCfg:
                 mode="startup",
                 params={
                     "asset_cfg": SceneEntityCfg("robot", body_names=".*"),
-                    "static_friction_range": (0.6, 1.0),
-                    "dynamic_friction_range": (0.4, 0.8),
+                    #"static_friction_range": (0.6, 1.0),
+                    #"dynamic_friction_range": (0.4, 0.8),
+                     "static_friction_range": (0.4, 1.25),#静friction和下方的动friction都需要调低下限，使得适应sim2sim；然后上先放大是为了覆盖后期.xml文件调摩擦的1.0范围
+                    "dynamic_friction_range": (0.3, 1.0),
                     "restitution_range": (0.0, 0.005),
                     "num_buckets": 64,
                 },
@@ -284,7 +288,7 @@ class Gp2WalkFlatEnvCfg:
                 params={"velocity_range": {"x": (-1.0, 1.0), "y": (-1.0, 1.0)}},
             ),
         ),
-        action_delay=ActionDelayCfg(enable=False, params={"max_delay": 5, "min_delay": 0}),
+        action_delay=ActionDelayCfg(enable=True, params={"max_delay": 5, "min_delay": 0}), #False->True,第三次训练修改处
     )
     sim: SimCfg = SimCfg(dt=0.005, decimation=4, physx=PhysxCfg(gpu_max_rigid_patch_count=10 * 2**15))
 
