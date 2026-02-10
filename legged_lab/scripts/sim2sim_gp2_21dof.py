@@ -197,6 +197,14 @@ class MujocoRunner:
             14,  # right_shoulder_yaw 19
             18,  # right_elbow 20
         ]
+
+        # test
+        print("\n========== 关节映射test==========")
+        print(f"MuJoCo 第 0 个关节是: {self.model.joint(0).name}")
+        print(f"MuJoCo 第 1 个关节是: {self.model.joint(1).name}") 
+        print(f"MuJoCo 第 2 个关节是: {self.model.joint(2).name}")
+        print("============================\n")
+
         # Initial command vel
         self.command_vel = np.array([0.0, 0.0, 0.0])
         self.obs_history = np.zeros(
@@ -302,12 +310,12 @@ class MujocoRunner:
             "waist_yaw_joint": 150.0,
 
             # arms
-            "left_shoulder_pitch_joint": 90.0,
+            "left_shoulder_pitch_joint": 30.0,   #对应training gp2_v2.py的Kp,Kd，相一致90->30
             "left_shoulder_roll_joint":  20.0,
             "left_shoulder_yaw_joint":   20.0,
             "left_elbow_joint":          30.0,
 
-            "right_shoulder_pitch_joint": 90.0,
+            "right_shoulder_pitch_joint": 30.0,  #对应training gp2_v2.py的Kp,Kd，相一致90->30
             "right_shoulder_roll_joint":  20.0,
             "right_shoulder_yaw_joint":   20.0,
             "right_elbow_joint":          30.0,
@@ -420,12 +428,12 @@ class MujocoRunner:
 
         obs = np.concatenate(
             [
-                self.data.sensor("imu_gyro").data.astype(np.double),  # 3  Wroll,Wpitch,Wyaw
+                self.data.sensor("imu_gyro").data.astype(np.double),  # 3  Wroll,Wpitch,Wyaw 角速度
                 self.quat_rotate_inverse(
                     self.data.sensor("imu_quat").data[[1, 2, 3, 0]].astype(np.double), np.array([0, 0, -1])
-                ),  # 3
+                ),  # 3 重力向量
                 self.command_vel,  # 3  Vx,Vy,Wyaw
-                (self.dof_pos - self.default_dof_pos)[self.mujoco_to_isaac_idx],  # 21 对位置数据（数值进行归一化+重排序）
+                (self.dof_pos - self.default_dof_pos)[self.mujoco_to_isaac_idx],  # 21 对位置数据（数值进行归一化->用相对值+重排序）
                 self.dof_vel[self.mujoco_to_isaac_idx],  # 21 对速度数据（数值无须归一化——速度数据分布本来就是以0为中心 +重排序）
                 np.clip(self.action, -self.cfg.sim.clip_actions, self.cfg.sim.clip_actions),  # 21 （上一帧的动作指令经过限幅处理）
                 np.sin(2 * np.pi * self.gait_phase),  # 2
@@ -567,15 +575,15 @@ class MujocoRunner:
         # state transitions
         if self.mode == "stand":
             if self.loco_cmd_active_time > self.loco_enter_time:
-                print("[LOCO] auto-switch STAND -> WALK (cmd active)")
+                print("[LOCO] auto-switch STAND -> WALK (cmd active)")  
                 self.set_mode("walk")
                 # reset timer so we don't immediately flip back
                 self.loco_cmd_active_time = 0.0
 
         elif self.mode == "walk":
             if self.loco_cmd_neutral_time > self.loco_exit_time:
-                print("[LOCO] auto-switch WALK -> STAND (cmd neutral)")
-                self.set_mode("stand")
+                #print("[LOCO] auto-switch WALK -> STAND (cmd neutral)")
+                #self.set_mode("stand")                           #第六次修改，这两行注释掉，改成下方经过policy
                 self.command_vel[:] = 0.0
                 self.loco_cmd_neutral_time = 0.0
             pass
@@ -588,8 +596,18 @@ class MujocoRunner:
             idx (int): Index of velocity component (0=x, 1=y, 2=yaw).
             increment (float): Value to increment.
         """
-        self.command_vel[idx] += increment
-        self.command_vel[idx] = np.clip(self.command_vel[idx], -1.0, 1.0)  # vel clip
+        #self.command_vel[idx] += increment
+        #self.command_vel[idx] = np.clip(self.command_vel[idx], -1.0, 1.0)  # vel clip
+        #第五次修改处，手柄操作速度适配训练速度范围
+        if idx == 0:   # X轴 (前进/后退)
+            # 训练配置: lin_vel_x=(-0.3, 0.5)
+            self.command_vel[0] = np.clip(self.command_vel[0], -0.3, 0.5)
+        elif idx == 1: # Y轴 (左右平移)
+            # 训练配置: lin_vel_y=(-0.3, 0.3)
+            self.command_vel[1] = np.clip(self.command_vel[1], -0.3, 0.3)
+        elif idx == 2: # Z轴 (转向)
+            # 训练配置: ang_vel_z=(-1.57, 1.57) -> 保持 -1.0 到 1.0 是安全的
+            self.command_vel[2] = np.clip(self.command_vel[2], -1.0, 1.0)
 
     def apply_push(self, force_xyz, duration=0.2):
         """
@@ -790,11 +808,11 @@ if __name__ == "__main__":
 
     # Set gait parameters according to task
     if args.task == "gp2_walk":
-        sim_cfg.robot.gait_air_ratio_l = 0.55
-        sim_cfg.robot.gait_air_ratio_r = 0.55
+        sim_cfg.robot.gait_air_ratio_l = 0.3  #0.55->0.3
+        sim_cfg.robot.gait_air_ratio_r = 0.3  #0.55->0.3
         sim_cfg.robot.gait_phase_offset_l = 0.38
         sim_cfg.robot.gait_phase_offset_r = 0.88
-        sim_cfg.robot.gait_cycle = 0.95
+        sim_cfg.robot.gait_cycle = 0.65 #0.95->0.65
     elif args.task == "gp2_run":
         sim_cfg.robot.gait_air_ratio_l = 0.6
         sim_cfg.robot.gait_air_ratio_r = 0.6

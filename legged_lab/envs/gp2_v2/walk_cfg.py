@@ -219,8 +219,10 @@ class Gp2WalkFlatEnvCfg:
         debug_vis=True,
         ranges=CommandRangesCfg(
             #lin_vel_x=(-0.6, 1.0), lin_vel_y=(-0.5, 0.5), ang_vel_z=(-1.57, 1.57), heading=(-math.pi, math.pi)
-            lin_vel_x=(-0.3, 0.5), lin_vel_y=(-0.3, 0.3), ang_vel_z=(-1.57, 1.57), heading=(-math.pi, math.pi)
+            #lin_vel_x=(-0.3, 0.5), lin_vel_y=(-0.3, 0.3), ang_vel_z=(-1.57, 1.57), heading=(-math.pi, math.pi)
             #放满速度；防止交叉腿
+             lin_vel_x=(-0.5, 0.8), lin_vel_y=(-0.3, 0.5), ang_vel_z=(-1.57, 1.57), heading=(-math.pi, math.pi)
+             #2026.2.10.发现sim2sim手柄前推，最终摔倒是因为身体前倾快于下半身。故稍微放大速度范围
         ),
     )
     noise: NoiseCfg = NoiseCfg(
@@ -288,7 +290,7 @@ class Gp2WalkFlatEnvCfg:
                 params={"velocity_range": {"x": (-1.0, 1.0), "y": (-1.0, 1.0)}},
             ),
         ),
-        action_delay=ActionDelayCfg(enable=True, params={"max_delay": 5, "min_delay": 0}), #False->True,第三次训练修改处
+        action_delay=ActionDelayCfg(enable=True, params={"max_delay": 3, "min_delay": 0}), #False->True,第三次训练修改处 #5->3，第四次训练修改处
     )
     sim: SimCfg = SimCfg(dt=0.005, decimation=4, physx=PhysxCfg(gpu_max_rigid_patch_count=10 * 2**15))
 

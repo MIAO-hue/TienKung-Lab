@@ -87,6 +87,7 @@ GP2_V2_CFG = ArticulationCfg(
                 "(left|right)_hip_yaw_joint": 32,
                 "(left|right)_knee_joint": 20,
             },
+            #stiffness是Kp,damping是Kd
             stiffness={
                 "(left|right)_hip_roll_joint": 100,
                 "(left|right)_hip_pitch_joint": 150,

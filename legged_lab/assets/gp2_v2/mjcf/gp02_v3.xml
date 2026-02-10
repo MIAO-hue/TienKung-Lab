@@ -217,28 +217,52 @@
     </body>
   </worldbody>
   <actuator>
-    <position name="left_hip_pitch" joint="left_hip_pitch_joint" forcerange="-139 139"/>
-    <position name="left_hip_roll" joint="left_hip_roll_joint" forcerange="-88 88"/>
-    <position name="left_hip_yaw" joint="left_hip_yaw_joint" forcerange="-88 88"/>
-    <position name="left_knee" joint="left_knee_joint" forcerange="-139 139"/>
-    <position name="left_ankle_pitch" joint="left_ankle_pitch_joint" forcerange="-80 80"/>
-    <position name="left_ankle_roll" joint="left_ankle_roll_joint" forcerange="-80 80"/>
-    <position name="right_hip_pitch" joint="right_hip_pitch_joint" forcerange="-139 139"/>
-    <position name="right_hip_roll" joint="right_hip_roll_joint" forcerange="-88 88"/>
-    <position name="right_hip_yaw" joint="right_hip_yaw_joint" forcerange="-88 88"/>
-    <position name="right_knee" joint="right_knee_joint" forcerange="-139 139"/>
-    <position name="right_ankle_pitch" joint="right_ankle_pitch_joint" forcerange="-80 80"/>
-    <position name="right_ankle_roll" joint="right_ankle_roll_joint" forcerange="-80 80"/>
-    <position name="waist_yaw" joint="waist_yaw_joint" forcerange="-88 88"/>
+    <!-- 增加了actuator执行器末尾的Kp值，让MoJoCo用内部的PD运算时用上Kp值 -->
+    <position name="left_hip_pitch" joint="left_hip_pitch_joint" forcerange="-139 139" kp="150"/>  
+    <position name="left_hip_roll" joint="left_hip_roll_joint" forcerange="-88 88" kp="150"/>
+    <position name="left_hip_yaw" joint="left_hip_yaw_joint" forcerange="-88 88"  kp="150"/>
+    <position name="left_knee" joint="left_knee_joint" forcerange="-139 139"  kp="180"/>
+    <position name="left_ankle_pitch" joint="left_ankle_pitch_joint" forcerange="-80 80" kp="200"/>
+    <position name="left_ankle_roll" joint="left_ankle_roll_joint" forcerange="-80 80"  kp="40"/>
+    <position name="right_hip_pitch" joint="right_hip_pitch_joint" forcerange="-139 139" kp="150"/>
+    <position name="right_hip_roll" joint="right_hip_roll_joint" forcerange="-88 88" kp="150"/>
+    <position name="right_hip_yaw" joint="right_hip_yaw_joint" forcerange="-88 88" kp="150"/>
+    <position name="right_knee" joint="right_knee_joint" forcerange="-139 139" kp="180"/>
+    <position name="right_ankle_pitch" joint="right_ankle_pitch_joint" forcerange="-80 80" kp="200"/>
+    <position name="right_ankle_roll" joint="right_ankle_roll_joint" forcerange="-80 80"  kp="40"/>
+    <position name="waist_yaw" joint="waist_yaw_joint" forcerange="-88 88" kp="200"/>
     <!-- <motor name="waist_roll" joint="waist_roll_joint" forcerange="-50 50" /> -->
-    <position name="left_shoulder_pitch" joint="left_shoulder_pitch_joint" forcerange="-25 25"/>
-    <position name="left_shoulder_roll" joint="left_shoulder_roll_joint" forcerange="-25 25"/>
-    <position name="left_shoulder_yaw" joint="left_shoulder_yaw_joint" forcerange="-25 25"/>
-    <position name="left_elbow" joint="left_elbow_joint" forcerange="-25 25"/>
-    <position name="right_shoulder_pitch" joint="right_shoulder_pitch_joint" forcerange="-25 25"/>
-    <position name="right_shoulder_roll" joint="right_shoulder_roll_joint" forcerange="-25 25"/>
-    <position name="right_shoulder_yaw" joint="right_shoulder_yaw_joint" forcerange="-25 25"/>
-    <position name="right_elbow" joint="right_elbow_joint" forcerange="-25 25"/>
+    <position name="left_shoulder_pitch" joint="left_shoulder_pitch_joint" forcerange="-25 25" kp="30"/>
+    <position name="left_shoulder_roll" joint="left_shoulder_roll_joint" forcerange="-25 25" kp="20"/>
+    <position name="left_shoulder_yaw" joint="left_shoulder_yaw_joint" forcerange="-25 25" kp="20"/>
+    <position name="left_elbow" joint="left_elbow_joint" forcerange="-25 25" kp="30"/>
+    <position name="right_shoulder_pitch" joint="right_shoulder_pitch_joint" forcerange="-25 25" kp="30"/>
+    <position name="right_shoulder_roll" joint="right_shoulder_roll_joint" forcerange="-25 25" kp="20"/>
+    <position name="right_shoulder_yaw" joint="right_shoulder_yaw_joint" forcerange="-25 25" kp="20"/>
+    <position name="right_elbow" joint="right_elbow_joint" forcerange="-25 25" kp="30"/>
+    <!-- 原来是这个，对于后来摔倒大概率是因为身体前倾侧斜导致的，所以修改了Kp变成上面的。
+    <position name="left_hip_pitch" joint="left_hip_pitch_joint" forcerange="-139 139" kp="150"/>  
+    <position name="left_hip_roll" joint="left_hip_roll_joint" forcerange="-88 88" kp="100"/>
+    <position name="left_hip_yaw" joint="left_hip_yaw_joint" forcerange="-88 88"  kp="100"/>
+    <position name="left_knee" joint="left_knee_joint" forcerange="-139 139"  kp="180"/>
+    <position name="left_ankle_pitch" joint="left_ankle_pitch_joint" forcerange="-80 80" kp="150"/>
+    <position name="left_ankle_roll" joint="left_ankle_roll_joint" forcerange="-80 80"  kp="40"/>
+    <position name="right_hip_pitch" joint="right_hip_pitch_joint" forcerange="-139 139" kp="150"/>
+    <position name="right_hip_roll" joint="right_hip_roll_joint" forcerange="-88 88" kp="100"/>
+    <position name="right_hip_yaw" joint="right_hip_yaw_joint" forcerange="-88 88" kp="100"/>
+    <position name="right_knee" joint="right_knee_joint" forcerange="-139 139" kp="180"/>
+    <position name="right_ankle_pitch" joint="right_ankle_pitch_joint" forcerange="-80 80" kp="150"/>
+    <position name="right_ankle_roll" joint="right_ankle_roll_joint" forcerange="-80 80"  kp="40"/>
+    <position name="waist_yaw" joint="waist_yaw_joint" forcerange="-88 88" kp="150"/>
+    <position name="left_shoulder_pitch" joint="left_shoulder_pitch_joint" forcerange="-25 25" kp="30"/>
+    <position name="left_shoulder_roll" joint="left_shoulder_roll_joint" forcerange="-25 25" kp="20"/>
+    <position name="left_shoulder_yaw" joint="left_shoulder_yaw_joint" forcerange="-25 25" kp="20"/>
+    <position name="left_elbow" joint="left_elbow_joint" forcerange="-25 25" kp="30"/>
+    <position name="right_shoulder_pitch" joint="right_shoulder_pitch_joint" forcerange="-25 25" kp="30"/>
+    <position name="right_shoulder_roll" joint="right_shoulder_roll_joint" forcerange="-25 25" kp="20"/>
+    <position name="right_shoulder_yaw" joint="right_shoulder_yaw_joint" forcerange="-25 25" kp="20"/>
+    <position name="right_elbow" joint="right_elbow_joint" forcerange="-25 25" kp="30"/>
+     -->
   </actuator>
   <sensor>
     <jointpos name="left_hip_pitch_pos" joint="left_hip_pitch_joint"/>
