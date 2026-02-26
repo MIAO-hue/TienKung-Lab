@@ -24,6 +24,7 @@ from legged_lab.assets import ISAAC_ASSET_DIR
 
 GP2_V2_CFG = ArticulationCfg(
     spawn=sim_utils.UsdFileCfg(
+        #usd_path="/home/jasmine/TienKung-Lab/legged_lab/assets/gp2_v3/usd/gp02_v3_simple.usd",  #2026-02-11_15-52-28修改处
         usd_path=f"{ISAAC_ASSET_DIR}/gp2_v2/usd/gp2_v3.usd",
         activate_contact_sensors=True,
         rigid_props=sim_utils.RigidBodyPropertiesCfg(

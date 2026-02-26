@@ -28,6 +28,8 @@ from pynput import keyboard
 import time
 import threading
 
+from collections import deque   #延迟对齐训练新增加的
+
 def dump_contacts(model, data, max_print=8):
         ncon = data.ncon
         print(f"[contact] t={data.time:.4f}  ncon={ncon}")
@@ -122,6 +124,13 @@ class MujocoRunner:
         self.viewer = mujoco_viewer.MujocoViewer(self.model, self.data)
         self.viewer._render_every_frame = False
         self.init_variables()
+
+        #初始化延迟队列
+        self.delay_len=2
+        self.action_queue=deque(maxlen=self.delay_len)
+        for _ in range(self.delay_len):
+            self.action_queue.append(np.zeros(self.cfg.sim.num_action))
+        
 
         # --- Push-test state ---
         self.push_steps_remaining = 0
@@ -478,8 +487,20 @@ class MujocoRunner:
 
 
             self.obs_history = self.get_obs()
-            self.action[:] = self.policy(torch.tensor(self.obs_history, dtype=torch.float32)).detach().numpy()[:21]
-            self.action = np.clip(self.action, -self.cfg.sim.clip_actions, self.cfg.sim.clip_actions)
+
+            #=====赋值后先排队列（延迟后）再赋2帧前的值=====#
+            raw_action=self.poilcy(torch.tensor(self.obs_history,dtype=torch.float32)).detach().numpy()[:21]
+            raw_action= np.clip(self.action, -self.cfg.sim.clip_actions, self.cfg.sim.clip_actions)
+
+            #下方为直接赋值，原未延迟代码
+            #self.action[:] = self.policy(torch.tensor(self.obs_history, dtype=torch.float32)).detach().numpy()[:21]
+            #self.action = np.clip(self.action, -self.cfg.sim.clip_actions, self.cfg.sim.clip_actions)
+
+            self.action_queue.append(raw_action)
+            delayed_action=self.action_queue[0]
+            self.action[:]=delayed_action
+            #==========================================#
+
 
             # mute = [16, 17, 22, 23]  # Isaac order
             # self.action[mute] = 0.0
